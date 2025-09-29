@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh Sách Điểm - Quản Lý Sinh Viên</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Enhanced Sidebar matching home page design */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 280px;
+            background: linear-gradient(180deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h4 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .sidebar-header .subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .sidebar .nav {
+            padding: 20px 0;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 15px 25px;
+            margin: 5px 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .sidebar .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .logout-section {
+            position: absolute;
+            bottom: 20px;
+            left: 15px;
+            right: 15px;
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+            color: white;
+        }
+
+        /* Enhanced Content Area with glass-morphism */
+        .content {
+            margin-left: 280px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .page-header h2 {
+            color: #2c3e50;
+            font-weight: 700;
+            margin: 0;
+            font-size: 2.2rem;
+        }
+
+        .page-header .subtitle {
+            color: #7f8c8d;
+            margin-top: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* Enhanced Search Section */
+        .search-section {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .search-section h5 {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Enhanced Table Container */
+        .table-container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+            border-color: rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* Enhanced Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(243, 156, 18, 0.4);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Enhanced Modal */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            border-bottom: none;
+        }
+
+        .modal-header .btn-close {
+            filter: invert(1);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .logout-section {
+                position: relative;
+                bottom: auto;
+                margin-top: 20px;
+            }
+        }
+
+        /* Status badges */
+        .badge-graded {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .badge-ungraded {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+     
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h4>
+                <i class="fas fa-graduation-cap me-2"></i>
+                Quản Lý Sinh Viên
+            </h4>
+            <div class="subtitle">Hệ thống quản lý sinh viên</div>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/home}">
+                    <i class="fas fa-home"></i>Trang Chủ
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/students}">
+                    <i class="fas fa-users"></i>Sinh Viên
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/courses}">
+                    <i class="fas fa-book"></i>Môn Học  
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/teachers}">
+                    <i class="fas fa-chalkboard-teacher"></i>Giáo Viên
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/majors}">
+                    <i class="fas fa-graduation-cap"></i>Ngành Học  
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/classes}">
+                    <i class="fas fa-door-open"></i>Lớp Học
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" th:href="@{/enrollments}">
+                    <i class="fas fa-chart-line"></i>Điểm
+                </a>
+            </li>
+        </ul>
+        
+        <div class="logout-section">
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn-logout">
+                    <i class="fas fa-sign-out-alt me-2"></i>Đăng Xuất
+                </button>
+            </form>
+        </div>
+    </div>
+
+     
+    <div class="content">
+          	
+        <div class="page-header">
+            <h2><i class="fas fa-chart-line me-3"></i>Danh Sách Điểm</h2>
+            <div class="subtitle">Quản lý và theo dõi điểm số sinh viên</div>
+        </div>
+ 
+        <div class="search-section">
+            <h5><i class="fas fa-search me-2"></i>Tìm Kiếm Điểm</h5>
+            <form th:action="@{/enrollments}" method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Tên sinh viên</label>
+                        <input type="text" name="studentName" class="form-control" placeholder="Nhập tên sinh viên" th:value="${param.studentName}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Tên khóa học</label>
+                        <input type="text" name="courseName" class="form-control" placeholder="Nhập tên khóa học" th:value="${param.courseName}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Kỳ học</label>
+                        <input type="text" name="semester" class="form-control" placeholder="Nhập kỳ học" th:value="${param.semester}">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Tìm kiếm
+                        </button>
+                        <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#addEnrollmentModal">
+                            <i class="fas fa-plus me-2"></i>Thêm Điểm Mới
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+         
+        <div class="table-container">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user me-2"></i>Sinh Viên</th>
+                            <th><i class="fas fa-book me-2"></i>Môn Học</th>
+                            <th><i class="fas fa-door-open me-2"></i>Lớp</th>
+                            <th><i class="fas fa-calendar me-2"></i>Kỳ Học</th>
+                            <th><i class="fas fa-calendar-alt me-2"></i>Năm</th>
+                            <th><i class="fas fa-star me-2"></i>Điểm</th>
+                            <th><i class="fas fa-check-circle me-2"></i>Trạng Thái</th>
+                            <th><i class="fas fa-cogs me-2"></i>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${enrollments == null or #lists.isEmpty(enrollments)}">
+                            <td colspan="8" class="text-center text-muted">
+                                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                Không có dữ liệu điểm.
+                            </td>
+                        </tr>
+                        <tr th:each="enrollment : ${enrollments}">
+                            <td>
+                                <strong th:text="${enrollment.student.name}"></strong>
+                            </td>
+                            <td th:text="${enrollment.course.courseName}"></td>
+                            <td th:text="${enrollment.classEntity.className}"></td>
+                            <td th:text="${enrollment.semester}"></td>
+                            <td th:text="${enrollment.year}"></td>
+                            <td>
+                                <span th:if="${enrollment.grade != null}" 
+                                      th:text="${enrollment.grade}" 
+                                      class="fw-bold text-primary"></span>
+                                <span th:if="${enrollment.grade == null}" 
+                                      class="text-muted">Chưa có</span>
+                            </td>
+                            <td>
+                                <span th:if="${enrollment.grade != null}" 
+                                      class="badge-graded">
+                                    <i class="fas fa-check me-1"></i>Đã chấm
+                                </span>
+                                <span th:if="${enrollment.grade == null}" 
+                                      class="badge-ungraded">
+                                    <i class="fas fa-clock me-1"></i>Chưa chấm
+                                </span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-warning btn-sm me-1" 
+                                        th:attr="data-bs-target='#editEnrollmentModal' + ${enrollment.id}" 
+                                        data-bs-toggle="modal">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <a th:href="@{/enrollments/delete/{id}(id=${enrollment.id})}" 
+                                   class="btn btn-danger btn-sm" 
+                                   onclick="return confirm('Bạn có chắc muốn xóa?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+         
+        <div class="modal fade" id="addEnrollmentModal" tabindex="-1" aria-labelledby="addEnrollmentModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addEnrollmentModalLabel">
+                            <i class="fas fa-plus me-2"></i>Thêm Điểm Mới
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form th:action="@{/enrollments}" th:object="${enrollment}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="student" class="form-label">
+                                        <i class="fas fa-user me-2"></i>Sinh Viên
+                                    </label>
+                                    <select th:field="*{student}" id="student" class="form-select" required>
+                                        <option value="">Chọn sinh viên</option>
+                                        <option th:each="student : ${students}" th:value="${student.id}" th:text="${student.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="course" class="form-label">
+                                        <i class="fas fa-book me-2"></i>Khóa Học
+                                    </label>
+                                    <select th:field="*{course}" id="course" class="form-select" required>
+                                        <option value="">Chọn khóa học</option>
+                                        <option th:each="course : ${courses}" th:value="${course.id}" th:text="${course.courseName}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="classEntity" class="form-label">
+                                        <i class="fas fa-door-open me-2"></i>Lớp
+                                    </label>
+                                    <select th:field="*{classEntity}" id="classEntity" class="form-select" required>
+                                        <option value="">Chọn lớp</option>
+                                        <option th:each="classEntity : ${classes}" th:value="${classEntity.id}" th:text="${classEntity.className}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="semester" class="form-label">
+                                        <i class="fas fa-calendar me-2"></i>Kỳ Học
+                                    </label>
+                                    <input type="text" th:field="*{semester}" id="semester" class="form-control" placeholder="Kỳ học" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="year" class="form-label">
+                                        <i class="fas fa-calendar-alt me-2"></i>Năm
+                                    </label>
+                                    <input type="number" th:field="*{year}" id="year" class="form-control" placeholder="Năm" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="grade" class="form-label">
+                                        <i class="fas fa-star me-2"></i>Điểm
+                                    </label>
+                                    <input type="number" th:field="*{grade}" id="grade" class="form-control" step="0.1" placeholder="Điểm">
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">
+                                    <i class="fas fa-times me-2"></i>Hủy
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Lưu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         
+        <div th:each="enrollment : ${enrollments}" class="modal fade" th:id="'editEnrollmentModal' + ${enrollment.id}" tabindex="-1" 
+             th:attr="aria-labelledby='editEnrollmentModalLabel' + ${enrollment.id}" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:id="'editEnrollmentModalLabel' + ${enrollment.id}">
+                            <i class="fas fa-edit me-2"></i>Sửa Điểm
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form th:action="@{/enrollments/edit/{id}(id=${enrollment.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-user me-2"></i>Sinh Viên
+                                    </label>
+                                    <select name="student" class="form-select" required>
+                                        <option value="">Chọn sinh viên</option>
+                                        <option th:each="student : ${students}" th:value="${student.id}" th:text="${student.name}" 
+                                                th:selected="${student.id == enrollment.student.id}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-book me-2"></i>Khóa Học
+                                    </label>
+                                    <select name="course" class="form-select" required>
+                                        <option value="">Chọn khóa học</option>
+                                        <option th:each="course : ${courses}" th:value="${course.id}" th:text="${course.courseName}" 
+                                                th:selected="${course.id == enrollment.course.id}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-door-open me-2"></i>Lớp
+                                    </label>
+                                    <select name="classEntity" class="form-select" required>
+                                        <option value="">Chọn lớp</option>
+                                        <option th:each="classEntity : ${classes}" th:value="${classEntity.id}" th:text="${classEntity.className}" 
+                                                th:selected="${classEntity.id == enrollment.classEntity.id}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar me-2"></i>Kỳ Học
+                                    </label>
+                                    <input type="text" name="semester" class="form-control" placeholder="Kỳ học" 
+                                           th:value="${enrollment.semester}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar-alt me-2"></i>Năm
+                                    </label>
+                                    <input type="number" name="year" class="form-control" placeholder="Năm" 
+                                           th:value="${enrollment.year}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-star me-2"></i>Điểm
+                                    </label>
+                                    <input type="number" name="grade" class="form-control" step="0.1" placeholder="Điểm" 
+                                           th:value="${enrollment.grade}">
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">
+                                    <i class="fas fa-times me-2"></i>Hủy
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Lưu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
